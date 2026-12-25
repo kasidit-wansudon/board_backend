@@ -7,6 +7,7 @@ import {
   Param,
   Body,
   ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -48,7 +49,7 @@ export class CommentsController {
     @Param('postId', ParseIntPipe) postId: number,
     @Param('id', ParseIntPipe) id: number,
   ): Promise<Comment> {
-    return this.commentsService.findOne(id);
+    return this.commentsService.findOne(postId, id);
   }
 
   @Post()
@@ -75,10 +76,11 @@ export class CommentsController {
     @Param('id', ParseIntPipe) id: number,
     @Body() updateCommentDto: UpdateCommentDto,
   ): Promise<Comment> {
-    return this.commentsService.update(id, updateCommentDto);
+    return this.commentsService.update(postId, id, updateCommentDto);
   }
 
   @Delete(':id')
+  @HttpCode(204)
   @ApiOperation({ summary: 'Delete a comment' })
   @ApiParam({ name: 'postId', type: Number, description: 'Post ID' })
   @ApiParam({ name: 'id', type: Number, description: 'Comment ID' })
@@ -87,6 +89,6 @@ export class CommentsController {
     @Param('postId', ParseIntPipe) postId: number,
     @Param('id', ParseIntPipe) id: number,
   ): Promise<void> {
-    return this.commentsService.remove(id);
+    return this.commentsService.remove(postId, id);
   }
 }

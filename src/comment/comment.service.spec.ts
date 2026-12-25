@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { CommentsService } from './comment.service';
@@ -28,11 +29,10 @@ describe('CommentsService', () => {
     // Mock repository
     repo = {
       create: jest.fn().mockReturnValue(mockComment),
-      save: jest.fn().mockResolvedValue(mockComment),
+      save: jest.fn(async (comment) => comment) as any,
       createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
-      findOneBy: jest.fn().mockResolvedValue(mockComment),
-      update: jest.fn().mockResolvedValue({ affected: 1 }),
-      delete: jest.fn().mockResolvedValue({ affected: 1 }),
+      findOneBy: jest.fn().mockResolvedValue({ ...mockComment }),
+      remove: jest.fn().mockResolvedValue(mockComment),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -69,10 +69,9 @@ describe('CommentsService', () => {
   });
 
   describe('findOne', () => {
-    it('should return a comment by id', async () => {
-      const id = 1;
-      const result = await service.findOne(id);
-      expect(repo.findOneBy).toHaveBeenCalledWith({ id });
+    it('should return a comment of the post', async () => {
+      const result = await service.findOne(7, 1);
+      expect(repo.findOneBy).toHaveBeenCalledWith({ id: 1, post_id: 7 });
       expect(result).toEqual(mockComment);
     });
   });
@@ -92,21 +91,33 @@ describe('CommentsService', () => {
   });
 
   describe('update', () => {
-    it('should update a comment and return the updated comment', async () => {
-      const id = 1;
-      const dto = { text: 'updated' };
-      const result = await service.update(id, dto);
-      expect(repo.update).toHaveBeenCalledWith(id, dto);
-      expect(repo.findOneBy).toHaveBeenCalledWith({ id });
-      expect(result).toEqual(mockComment);
+    it('should change the text and nothing else', async () => {
+      const dto = { text: 'updated', created_by: 'somebody else', post_id: 8 };
+      const result = await service.update(7, 1, dto);
+      expect(repo.save).toHaveBeenCalledWith({
+        ...mockComment,
+        text: 'updated',
+      });
+      expect(result.created_by).toBe('u1');
+      expect(result.post_id).toBe(7);
     });
   });
 
   describe('remove', () => {
     it('should delete a comment', async () => {
-      const id = 1;
-      await service.remove(id);
-      expect(repo.delete).toHaveBeenCalledWith(id);
+      await service.remove(7, 1);
+      expect(repo.remove).toHaveBeenCalledWith(mockComment);
     });
+  });
+
+  it('answers 404 for a comment that is not in the post', async () => {
+    (repo.findOneBy as jest.Mock).mockResolvedValue(null);
+    await expect(service.findOne(8, 1)).rejects.toThrow(NotFoundException);
+    await expect(service.update(8, 1, { text: 'x' })).rejects.toThrow(
+      NotFoundException,
+    );
+    await expect(service.remove(8, 1)).rejects.toThrow(NotFoundException);
+    expect(repo.save).not.toHaveBeenCalled();
+    expect(repo.remove).not.toHaveBeenCalled();
   });
 });

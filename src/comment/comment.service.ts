@@ -1,5 +1,5 @@
 // src/comments/comments.service.ts
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Comment } from './entities/comment.entity';
@@ -41,16 +41,23 @@ export class CommentsService {
       .getMany();
   }
 
-  async findOne(id: number): Promise<Comment> {
-    return this.commentRepo.findOneBy({ id });
+  async findOne(postId: number, id: number): Promise<Comment> {
+    const comment = await this.commentRepo.findOneBy({ id, post_id: postId });
+    if (!comment) throw new NotFoundException(`Comment #${id} not found`);
+    return comment;
   }
 
-  async update(id: number, dto: UpdateCommentDto): Promise<Comment> {
-    await this.commentRepo.update(id, dto);
-    return this.commentRepo.findOneBy({ id });
+  async update(
+    postId: number,
+    id: number,
+    dto: UpdateCommentDto,
+  ): Promise<Comment> {
+    const comment = await this.findOne(postId, id);
+    comment.text = dto.text;
+    return this.commentRepo.save(comment);
   }
 
-  async remove(id: number): Promise<void> {
-    await this.commentRepo.delete(id);
+  async remove(postId: number, id: number): Promise<void> {
+    await this.commentRepo.remove(await this.findOne(postId, id));
   }
 }
