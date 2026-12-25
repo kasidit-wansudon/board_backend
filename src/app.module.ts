@@ -15,11 +15,11 @@ import { CommentsModule } from './comment/comment.module';
     }),
     TypeOrmModule.forRoot({
       type: 'mysql',
-      host: '127.0.01',
-      port: 3306,
-      username: 'root',
-      password: 'MyStrongPass123!',
-      database: 'board',
+      host: process.env.DB_HOST || '127.0.0.1',
+      port: Number(process.env.DB_PORT) || 3306,
+      username: process.env.DB_USERNAME || 'root',
+      password: process.env.DB_PASSWORD || '',
+      database: process.env.DB_DATABASE || 'board',
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
       synchronize: true, // ตั้ง true แค่ dev mode เท่านั้น!
     }),

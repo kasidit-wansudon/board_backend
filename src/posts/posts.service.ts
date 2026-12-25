@@ -22,7 +22,7 @@ export class PostsService {
     return { message: 'Post created successfully', data: post };
   }
 
-  async findAll(username): Promise<Post[]> {
+  async findAll(username?: string): Promise<Post[]> {
     const posts = this.postRepository
       .createQueryBuilder('post')
       .leftJoinAndMapOne(
@@ -32,7 +32,8 @@ export class PostsService {
         'post.user = user.username', // 👈 เงื่อนไข join (ไม่ใช่ id!)
       )
       .loadRelationCountAndMap('post.commentCount', 'post.comments');
-    if (!(username == 0)) {
+    // no username, or "0" from the frontend, means every post
+    if (username && username !== '0') {
       posts.where('user.username = :username', { username });
     }
     return posts.orderBy('post.created_at', 'DESC').getMany();

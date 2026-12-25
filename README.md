@@ -1,57 +1,40 @@
-## Installation & Test Setup
+# Board backend
 
-## Installation & Test Setup
+REST API of a small post and comment board: sign in with a user name, write posts, comment on them. NestJS, TypeORM and MySQL.
 
-1. Clone repository:
-   ```bash
-   git clone https://github.com/kasidit-wansudon/board_backend
-   cd board_backend
-   ```
-2. Set DB:
-   ```bash
-   src/app.module.ts:16
-   เข้าไป Set Connect เมื่อ Run Projec -> Auto Create Table 
-   ```
-3. Install dependencies:
-   ```bash
-   npm install
-   # or
-   yarn install
-   # or
-   pnpm install
-   ```
-4. Start development server:
-   ```bash
-   npm start:dev
-   # or
-   pnpm start:dev
-   ```
-5. Run unit tests:
-   ```bash
-   ไม่ได้ทำครับ ใช้แค่ swagger
-   http://[::1]:30001/api
-   ```
-   set .ENV
+Written in May 2025 as a test assignment, together with [board_frontend](https://github.com/kasidit-wansudon/board_frontend). It is kept as an example of that work and is **not maintained**. In December 2026 it was only repaired so that it installs and runs again: Nest 10 and Nest 11 packages no longer fitted together, and the database settings moved out of the code.
 
-```
-PORT=30001
+## Run
+
+Needs Node 20 or newer and MySQL 8 or newer.
+
+```bash
+git clone https://github.com/kasidit-wansudon/board_backend
+cd board_backend
+npm install
+mysql -u root -p -e "CREATE DATABASE board"
+cp .env.example .env      # enter your database user and password
+npm run start:dev
 ```
 
-## Application Architecture
+The tables are created on the first start (`synchronize: true`, for development only).
+The API answers on `http://localhost:30001`, Swagger is on `http://localhost:30001/api`.
 
-- **NestJS** เป็น framework หลัก
-- **TypeORM + MySQL** สำหรับ ORM/Database
-- **DTO + Validation** ใช้ `class-validator` + `class-transformer`
-- **Swagger** สำหรับ document API
+## Test
 
-## Libraries & Packages
+```bash
+npm test            # unit tests for comments and users, no database needed
+npm run test:e2e    # starts the application, needs the database from .env
+```
 
-- `@nestjs/common`, `@nestjs/core` – Core ของ NestJS
-- `@nestjs/typeorm`, `typeorm` – ORM
-- `mysql2` – MySQL driver
-- `class-validator`, `class-transformer` – DTO validation
-- `@nestjs/swagger`, `swagger-ui-express` – API documentation
-- `jest`, `@nestjs/testing` – Unit testing
+Posts have no unit tests; they were checked through Swagger.
+
+## What it does not do
+
+- There is no real login: `POST /users/login` takes a user name without a password and creates the user if it is new. Anybody can change or delete any post. Do not put it on the internet.
+- `GET /users`, `GET /users/:id` and `DELETE /users/:id` are placeholders and only return a sentence.
+
+## Tables
 
 ### comments
 
@@ -83,4 +66,4 @@ PORT=30001
 | avatar_url | varchar(510) | URL รูปโปรไฟล์              |
 | created_at | datetime     | เวลาที่สร้างบัญชี (auto)    |
 
-![alt text](image.png)
+![Tables and relations](image.png)

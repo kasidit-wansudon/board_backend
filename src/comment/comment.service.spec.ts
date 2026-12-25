@@ -81,7 +81,11 @@ describe('CommentsService', () => {
     it('should create and save a comment', async () => {
       const dto = { text: 'c1', post_id: 7, created_by: 'u1' };
       const result = await service.create(dto);
-      expect(repo.create).toHaveBeenCalledWith(dto);
+      expect(repo.create).toHaveBeenCalledWith({
+        text: 'c1',
+        created_by: 'u1',
+        post: { id: 7 },
+      });
       expect(repo.save).toHaveBeenCalledWith(mockComment);
       expect(result).toEqual(mockComment);
     });
