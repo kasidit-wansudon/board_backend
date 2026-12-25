@@ -2,7 +2,7 @@
 
 REST API of a small post and comment board: sign in with a user name, write posts, comment on them. NestJS, TypeORM and MySQL.
 
-Written in May 2025 as a test assignment, together with [board_frontend](https://github.com/kasidit-wansudon/board_frontend). It is kept as an example of that work and is **not maintained**. In December 2026 it was only repaired so that it installs and runs again: Nest 10 and Nest 11 packages no longer fitted together, and the database settings moved out of the code.
+Written in May 2025 as a test assignment, together with [board_frontend](https://github.com/kasidit-wansudon/board_frontend). It is kept as an example of that work and is **not maintained**. In December 2026 it was repaired so that it installs and runs again (Nest 10 and Nest 11 packages no longer fitted together, and the database settings were in the code), and the routes that only returned a sentence were finished or removed.
 
 ## Run
 
@@ -23,16 +23,16 @@ The API answers on `http://localhost:30001`, Swagger is on `http://localhost:300
 ## Test
 
 ```bash
-npm test            # unit tests for comments and users, no database needed
+npm test            # unit tests for posts, comments and users, no database needed
 npm run test:e2e    # starts the application, needs the database from .env
 ```
 
-Posts have no unit tests; they were checked through Swagger.
+The second command creates a user, a post and a comment in that database and deletes them again.
 
 ## What it does not do
 
-- There is no real login: `POST /users/login` takes a user name without a password and creates the user if it is new. Anybody can change or delete any post. Do not put it on the internet.
-- `GET /users`, `GET /users/:id` and `DELETE /users/:id` are placeholders and only return a sentence.
+- There is no real login: `POST /users/login` takes a user name without a password and creates the user if it is new. Anybody can change or delete any post and any comment. Do not put it on the internet.
+- Users cannot be changed or deleted. `GET /users` and `GET /users/:id` show the id, the user name and the picture.
 
 ## Tables
 

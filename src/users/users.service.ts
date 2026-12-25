@@ -1,8 +1,16 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
+
+// What everybody may see. A column that is added later stays hidden until it is listed.
+const PUBLIC_FIELDS = { id: true, username: true, avatar_url: true } as const;
+export type PublicUser = Pick<User, keyof typeof PUBLIC_FIELDS>;
 
 @Injectable()
 export class UsersService {
@@ -18,12 +26,20 @@ export class UsersService {
     return this.userRepository.save(this.userRepository.create(createUserDto));
   }
 
-  findAll() {
-    return `This action returns all users`;
+  findAll(): Promise<PublicUser[]> {
+    return this.userRepository.find({
+      select: PUBLIC_FIELDS,
+      order: { username: 'ASC' },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
+  async findOne(id: number): Promise<PublicUser> {
+    const user = await this.userRepository.findOne({
+      select: PUBLIC_FIELDS,
+      where: { id },
+    });
+    if (!user) throw new NotFoundException(`User #${id} not found`);
+    return user;
   }
 
   async findOneByUsername(username: string): Promise<User> {
@@ -39,8 +55,4 @@ export class UsersService {
   // update(id: number, updateUserDto: UpdateUserDto) {
   //   return `This action updates a #${id} user`;
   // }
-
-  remove(id: number) {
-    return `This action removes a #${id} user`;
-  }
 }
