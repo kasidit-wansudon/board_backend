@@ -6,7 +6,7 @@ Written in May 2025 as a test assignment, together with [board_frontend](https:/
 
 ## Run
 
-Needs Node 20 or newer and MySQL 8 or newer.
+Needs Node 22 (22.22.3 or newer) or Node 24 (24.15 or newer), and MySQL 8 or newer.
 
 ```bash
 git clone https://github.com/kasidit-wansudon/board_backend

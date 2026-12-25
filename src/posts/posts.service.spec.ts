@@ -13,7 +13,7 @@ describe('PostsService', () => {
   const post = { id: 3, ...dto };
   const query = {
     leftJoinAndMapOne: jest.fn().mockReturnThis(),
-    loadRelationCountAndMap: jest.fn().mockReturnThis(),
+    addSelect: jest.fn().mockReturnThis(),
     where: jest.fn().mockReturnThis(),
     orderBy: jest.fn().mockReturnThis(),
     getMany: jest.fn(),
@@ -59,10 +59,7 @@ describe('PostsService', () => {
   it('counts the comments of a post', async () => {
     await expect(service.findOne(3)).resolves.toEqual(post);
     expect(query.where).toHaveBeenCalledWith('post.id = :id', { id: 3 });
-    expect(query.loadRelationCountAndMap).toHaveBeenCalledWith(
-      'post.commentCount',
-      'post.comments',
-    );
+    expect(query.addSelect).toHaveBeenCalledWith('post.commentCount');
   });
 
   it('changes only the given fields', async () => {

@@ -47,6 +47,48 @@ describe('Board (e2e)', () => {
     await api.delete(`/users/${id}`).expect(404);
   });
 
+  it('does not sign in or create anybody without a name', async () => {
+    for (const body of [{}, { username: null }, { username: '' }]) {
+      await api.post('/users/login').send(body).expect(400);
+      await api.post('/users').send(body).expect(400);
+    }
+  });
+
+  it('counts the comments of every post', async () => {
+    const other = await api
+      .post('/posts')
+      .send({ user: username, category: 'Pets', title: 'T2', content: 'C2' })
+      .expect(201);
+    const second = other.body.data.id;
+    try {
+      for (const text of ['one', 'two']) {
+        await api
+          .post(`/posts/${post}/comments`)
+          .send({ text, created_by: username, post_id: post })
+          .expect(201);
+      }
+      const { body: posts } = await api
+        .get('/posts')
+        .query({ username })
+        .expect(200);
+      expect(posts.map((p) => [p.id, p.commentCount])).toEqual([
+        [second, 0],
+        [post, 2],
+      ]);
+      const one = await api.get(`/posts/${post}`).expect(200);
+      expect(one.body).toMatchObject({
+        commentCount: 2,
+        user_info: { username },
+      });
+    } finally {
+      const { body: comments } = await api.get(`/posts/${post}/comments`);
+      for (const { id } of comments) {
+        await api.delete(`/posts/${post}/comments/${id}`);
+      }
+      await api.delete(`/posts/${second}`);
+    }
+  });
+
   it('creates, changes and deletes a comment', async () => {
     const comments = `/posts/${post}/comments`;
     const { body: comment } = await api

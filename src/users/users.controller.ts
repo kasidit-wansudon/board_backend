@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
+import { CreateUserDto, LoginDto } from './dto/create-user.dto';
 // import { UpdateUserDto } from './dto/update-user.dto';
 
 @Controller('users')
@@ -44,7 +44,7 @@ export class UsersController {
   })
   @ApiResponse({ status: 200, description: 'User found or not found' })
   @Post('login')
-  findUser(@Body() body: { username: string }) {
+  findUser(@Body() body: LoginDto) {
     return this.usersService.findOneByUsername(body.username);
   }
 

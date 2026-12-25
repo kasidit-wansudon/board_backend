@@ -31,7 +31,7 @@ export class PostsService {
         'user', // 👈 alias
         'post.user = user.username', // 👈 เงื่อนไข join (ไม่ใช่ id!)
       )
-      .loadRelationCountAndMap('post.commentCount', 'post.comments');
+      .addSelect('post.commentCount');
     // no username, or "0" from the frontend, means every post
     if (username && username !== '0') {
       posts.where('user.username = :username', { username });
@@ -48,7 +48,7 @@ export class PostsService {
         'user', // 👈 alias
         'post.user = user.username', // 👈 เงื่อนไข join (ไม่ใช่ id!)
       )
-      .loadRelationCountAndMap('post.commentCount', 'post.comments')
+      .addSelect('post.commentCount')
       .where('post.id = :id', { id }) // กรองตาม id
       .getOne();
     if (!post) throw new NotFoundException(`Post #${id} not found`);

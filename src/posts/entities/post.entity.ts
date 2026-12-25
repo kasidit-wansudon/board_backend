@@ -9,6 +9,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
+  VirtualColumn,
 } from 'typeorm';
 
 @Entity('posts')
@@ -37,4 +38,14 @@ export class Post {
 
   @OneToMany(() => Comment, (comment) => comment.post)
   comments: Comment[];
+
+  // Not a column of the table, and only there when a query asks for it.
+  @VirtualColumn({
+    type: 'int',
+    select: false,
+    query: (post) =>
+      `SELECT COUNT(*) FROM comments WHERE comments.post_id = ${post}.id`,
+    transformer: { from: Number, to: (count) => count }, // MySQL sends text
+  })
+  commentCount?: number;
 }
